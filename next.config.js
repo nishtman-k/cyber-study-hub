@@ -10,10 +10,13 @@
 //   • Local dev / user-or-org site at the domain root  ->  leave this empty.
 //   • Project site under /<repo>                        ->  set "/cyber-study-hub".
 // ----------------------------------------------------------------------------
+const path = require('path');
 const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
 
 const nextConfig = {
   output: 'export',
+  // Pin Turbopack's workspace root to this repo so it cannot pick up a parent lockfile.
+  turbopack: { root: path.join(__dirname) },
   images: {
     unoptimized: true,
   },

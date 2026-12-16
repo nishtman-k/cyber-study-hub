@@ -50,7 +50,7 @@ from it. Each entry's `id` maps to `content/<category>/<id>.md`, where
 
 ## Getting started
 
-Requires Node.js 18.18+ (Node 20 recommended).
+Requires Node.js 20.9+ (Node 24 LTS recommended).
 
 ```bash
 npm install

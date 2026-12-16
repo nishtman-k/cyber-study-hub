@@ -3,15 +3,16 @@ import AVFoundation
 import AppKit
 import CoreVideo
 
-let paths = [
-    "/Users/nishtman/.codex/generated_images/01a10ad8-8c2f-7e91-a0aa-2b7da528759c/exec-04dfc506-9ffa-47b3-84f5-5e35e6ab780f.png",
-    "/Users/nishtman/.codex/generated_images/01a10ad8-c070-74e1-9fd2-79bb1800a9b7/exec-f035ff72-e25b-4c48-85a6-1a07ea6be94a.png"
-]
+let arguments = Array(CommandLine.arguments.dropFirst())
+guard arguments.count == 3 else {
+    fatalError("Usage: swift render.swift <image1.png> <image2.png> <output.mp4>")
+}
+let paths = Array(arguments.prefix(2))
 let images: [CGImage] = paths.map { path in
     let image = NSImage(contentsOfFile: path)!
     return image.cgImage(forProposedRect: nil, context: nil, hints: nil)!
 }
-let output = URL(fileURLWithPath: CommandLine.arguments[1])
+let output = URL(fileURLWithPath: arguments[2])
 let width = 1920, height = 1080, fps: Int32 = 30, frameCount = 300
 let writer = try AVAssetWriter(outputURL: output, fileType: .mp4)
 let input = AVAssetWriterInput(mediaType: .video, outputSettings: [

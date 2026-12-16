@@ -32,7 +32,32 @@ export const metadata: Metadata = {
   title: 'Cybersecurity Study Hub',
   description:
     'A friendly, hands-on collection of cybersecurity cheatsheets for learning Linux security from the ground up.',
+  referrer: 'strict-origin-when-cross-origin',
 };
+
+// GitHub Pages cannot send custom response headers. A <meta> CSP is the only
+// enforcement channel available here. Note: frame-ancestors is ignored when
+// delivered via <meta>; clickjacking needs header-capable hosting or a proxy.
+const contentSecurityPolicy =
+  process.env.NODE_ENV === 'production'
+    ? [
+        "default-src 'self'",
+        "script-src 'self' 'unsafe-inline'",
+        "style-src 'self' 'unsafe-inline'",
+        "img-src 'self' data:",
+        "font-src 'self'",
+        "connect-src 'self'",
+        "object-src 'none'",
+        "base-uri 'self'",
+        "form-action 'self'",
+        "frame-src 'none'",
+        "manifest-src 'self'",
+      ].join('; ')
+    : null;
+
+// Best-effort fallback for the clickjacking header we cannot set on GitHub Pages.
+// It complements, but does not replace, a frame-ancestors response header.
+const frameGuardScript = `(function(){try{if(window.top!==window.self){window.top.location=window.self.location;}}catch(e){document.documentElement.style.display='none';}})();`;
 
 // Applied before paint so the saved theme never flashes the wrong colours.
 const themeScript = `(function(){try{var t=localStorage.getItem('csh-theme')||'light';document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','light');}})();`;
@@ -49,7 +74,11 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <head>
+        {contentSecurityPolicy ? (
+          <meta httpEquiv="Content-Security-Policy" content={contentSecurityPolicy} />
+        ) : null}
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <script dangerouslySetInnerHTML={{ __html: frameGuardScript }} />
       </head>
       <body suppressHydrationWarning>{children}</body>
     </html>
